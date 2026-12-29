@@ -85,6 +85,17 @@ class TestSkycalcParamsValidateMethod:
     def test_returns_true_for_all_good(self, skp):
         assert skp.validate_params()
 
+    def test_returns_false_for_unknown_key(self, skp, caplog):
+        skp.update({"iarmass": 1.5})
+        assert not skp.validate_params()
+        assert "iarmass" in caplog.text
+
+    def test_reports_unknown_and_out_of_range_parameters(self, skp, caplog):
+        skp.update({"iarmass": 1.5, "season": -1})
+        assert not skp.validate_params()
+        assert "iarmass" in caplog.text
+        assert "season" in caplog.text
+
     def test_returns_false_for_bung_YN_flag(self, skp):
         skp["incl_starlight"] = "Bogus"
         assert not skp.validate_params()

@@ -71,9 +71,13 @@ class SkyCalc:
             print(f"{pname:>{maxkeylen}} : {comment}")
 
     def validate_params(self):
-        """Check allowed range for parameters."""
+        """Check parameter names and allowed values."""
         invalid_keys = []
         for key in self.values:
+            if key not in self.defaults:
+                invalid_keys.append(key)
+                continue
+
             if self.check_type[key] == "no_check" or self.defaults[key] is None:
                 continue
 
@@ -101,8 +105,8 @@ class SkyCalc:
         if invalid_keys:
             logger.warning("The following entries are invalid:")
             for key in invalid_keys:
-                logger.warning("'%s' : %s : %s", key,
-                               self.values[key], self.comments[key])
+                comment = self.comments.get(key, "<parameter not found>")
+                logger.warning("'%s' : %s : %s", key, self.values[key], comment)
 
         return not invalid_keys
 
